@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayo Belajar Pengukuran - Unit 2: Ayo Mengenal Waktu</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Font Google Fredoka & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Fredoka', 'Quicksand', sans-serif;
+      user-select: none;
+    }
+    
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .animate-bounce-soft {
+      animation: bounceSoft 2s infinite ease-in-out;
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .animate-shake {
+      animation: shakeError 0.4s ease-in-out;
+    }
+
+    .clock-hand {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .clock-face {
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.08), 0 10px 25px rgba(0,0,0,0.12);
+    }
+  </style>
+</head>
+<body class="bg-sky-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- ==================== HEADER NAVBAR ==================== -->
+  <header class="bg-gradient-to-r from-sky-400 via-amber-400 to-orange-400 text-white shadow-md sticky top-0 z-50 border-b-4 border-amber-500">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div onclick="showTab('lab')" class="flex items-center gap-3 cursor-pointer group">
+        <div class="bg-white text-sky-500 p-2 rounded-2xl shadow-md transform group-hover:rotate-12 transition">
+          <span class="text-2xl">⏰</span>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black drop-shadow-sm">Ayo Belajar Waktu!</h1>
+          <p class="text-xs sm:text-sm font-bold text-sky-950/80">Unit 2: Ayo Mengenal Waktu (Kelas II SD)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 text-white font-black p-2.5 rounded-2xl transition backdrop-blur-sm border border-white/30 text-lg">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTAINER UTAMA ==================== -->
+  <main class="max-w-4xl mx-auto px-4 mt-4 mb-8 flex-grow w-full">
+
+    <!-- NAVIGATION TABS -->
+    <nav class="flex flex-wrap justify-center gap-2 mb-6">
+      <button onclick="showTab('lab')" id="tab-lab" class="tab-btn active px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-white text-amber-600 shadow-md transition border-2 border-amber-400 flex items-center gap-1.5">
+        <span>🕵️‍♂️ Lab Jam Interaktif</span>
+      </button>
+      <button onclick="showTab('urutkan')" id="tab-urutkan" class="tab-btn px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/20 text-slate-700 hover:bg-white/60 transition border-2 border-transparent flex items-center gap-1.5">
+        <span>📅 Game Urutan Kegiatanku</span>
+      </button>
+      <button onclick="showTab('durasi')" id="tab-durasi" class="tab-btn px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/20 text-slate-700 hover:bg-white/60 transition border-2 border-transparent flex items-center gap-1.5">
+        <span>⏳ Lebih Lama / Sebentar</span>
+      </button>
+      <button onclick="showTab('kuis')" id="tab-kuis" class="tab-btn px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/20 text-slate-700 hover:bg-white/60 transition border-2 border-transparent flex items-center gap-1.5">
+        <span>⭐ Kuis Formatif (5 Soal)</span>
+      </button>
+    </nav>
+
+    <!-- SECTION 1: LAB JAM INTERAKTIF -->
+    <section id="sec-lab" class="tab-content space-y-6 animate-pop">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-sky-200 text-center">
+        <span class="bg-sky-100 text-sky-800 font-extrabold px-3 py-1 rounded-xl text-xs">Aktivitas 1 & 2</span>
+        <h2 class="text-xl font-black text-slate-800 mt-1">Simulasi Lab Jam Jarum & Digital 🕰️</h2>
+        <p class="text-slate-500 text-xs sm:text-sm font-bold mt-1">Geser tombol pengatur di bawah untuk melihat jam jarum, jam digital, dan kegiatan Ayu!</p>
+      </div>
+
+      <div class="bg-gradient-to-b from-amber-50 via-white to-sky-50 rounded-3xl p-6 sm:p-8 shadow-lg border-3 border-amber-200 flex flex-col md:flex-row items-center justify-around gap-8">
+        
+        <!-- JAM ANALOG Dinamis SVG -->
+        <div class="flex flex-col items-center">
+          <span class="text-xs font-black uppercase text-amber-700 bg-amber-100 px-3 py-1 rounded-full mb-3">Jam Jarum (Analog)</span>
+          <div class="w-56 h-56 sm:w-64 sm:h-64 bg-white rounded-full border-8 border-amber-400 clock-face relative flex items-center justify-center shadow-xl">
+            <svg id="clock-svg" viewBox="0 0 200 200" class="w-full h-full p-2">
+              <!-- Ring Angka 1 sampai 12 -->
+              <g class="text-xs font-black fill-amber-950" text-anchor="middle" dominant-baseline="central">
+                <text x="100" y="24" class="text-sm">12</text>
+                <text x="138" y="34">1</text>
+                <text x="166" y="62">2</text>
+                <text x="176" y="100" class="text-sm">3</text>
+                <text x="166" y="138">4</text>
+                <text x="138" y="166">5</text>
+                <text x="100" y="176" class="text-sm">6</text>
+                <text x="62" y="166">7</text>
+                <text x="34" y="138">8</text>
+                <text x="24" y="100" class="text-sm">9</text>
+                <text x="34" y="62">10</text>
+                <text x="62" y="34">11</text>
+              </g>
+              
+              <!-- Center Pivot -->
+              <circle cx="100" cy="100" r="7" fill="#78350f" class="z-20"/>
+              
+              <!-- Jarum Panjang (Menit -> Angka 12 / 00 min) -->
+              <line x1="100" y1="100" x2="100" y2="34" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+              
+              <!-- Jarum Pendek (Jam) -->
+              <line id="hour-hand" class="clock-hand" x1="100" y1="100" x2="100" y2="56" stroke="#1e3a8a" stroke-width="8" stroke-linecap="round" transform="rotate(0 100 100)"/>
+            </svg>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3 font-bold bg-white px-3 py-1 rounded-full border border-slate-200 shadow-xs">
+            🔴 Jarum Panjang = Menit (Angka 12) | 🔵 Jarum Pendek = Jam
+          </p>
+        </div>
+
+        <!-- JAM DIGITAL & AKTIVITAS -->
+        <div class="flex flex-col items-center space-y-4 w-full max-w-xs">
+          <span class="text-xs font-black uppercase text-slate-400 tracking-wider">Jam Digital</span>
+          <div class="bg-slate-900 text-emerald-400 font-mono text-4xl px-6 py-3 rounded-2xl border-4 border-slate-700 shadow-inner tracking-widest">
+            <span id="digital-clock">07:00</span>
+          </div>
+
+          <!-- SLIDER WAKTU -->
+          <div class="w-full bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <label class="block text-center font-black text-slate-700 text-xs uppercase">Pilih Jam Tepat (1 - 12):</label>
+            <input type="range" id="hour-slider" min="1" max="12" value="7" class="w-full accent-amber-500 h-3 bg-amber-100 rounded-lg cursor-pointer" oninput="updateLabClock(this.value)">
+          </div>
+
+          <!-- TOMBOL PINTAS WAKTU -->
+          <div class="flex flex-wrap justify-center gap-1.5">
+            <button onclick="setLabTime(5)" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-black px-2.5 py-1.5 rounded-xl transition border border-amber-300">05.00 Pagi</button>
+            <button onclick="setLabTime(7)" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-black px-2.5 py-1.5 rounded-xl transition border border-amber-300">07.00 Pagi</button>
+            <button onclick="setLabTime(12)" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-black px-2.5 py-1.5 rounded-xl transition border border-amber-300">12.00 Siang</button>
+            <button onclick="setLabTime(4)" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-black px-2.5 py-1.5 rounded-xl transition border border-amber-300">04.00 Sore</button>
+            <button onclick="setLabTime(8)" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-black px-2.5 py-1.5 rounded-xl transition border border-amber-300">08.00 Malam</button>
+          </div>
+
+          <!-- KARTU AKTIVITAS AYU -->
+          <div id="activity-box" class="bg-white p-4 rounded-3xl border-2 border-amber-300 text-center w-full shadow-md space-y-1 animate-pop">
+            <div id="activity-icon" class="text-4xl animate-bounce-soft">🏫</div>
+            <div id="activity-time" class="font-black text-amber-600 text-sm">Pagi Hari (Pukul 07.00)</div>
+            <div id="activity-desc" class="text-xs font-bold text-slate-600">Ayu sedang belajar di kelas bersama teman-teman.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: GAME URUTAN KEGIATAN -->
+    <section id="sec-urutkan" class="tab-content hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-purple-200 text-center">
+        <span class="bg-purple-100 text-purple-800 font-extrabold px-3 py-1 rounded-xl text-xs">Aktivitas 5</span>
+        <h2 class="text-xl font-black text-slate-800 mt-1">Game Urutan Kegiatanku 📅</h2>
+        <p class="text-slate-500 text-xs sm:text-sm font-bold mt-1">Gunakan tombol ⬆️ / ⬇️ untuk menyusun kegiatan Ayu dari Pagi Hari sampai Malam Hari!</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-purple-100 space-y-5">
+        <div id="sequence-game" class="space-y-3">
+          <!-- Item-item di-render via JS -->
+        </div>
+
+        <div id="sequence-feedback" class="hidden p-4 rounded-2xl text-center font-black text-sm animate-pop"></div>
+
+        <div class="flex justify-end pt-2">
+          <button onclick="checkSequence()" class="bg-purple-500 hover:bg-purple-600 text-white font-black px-6 py-3 rounded-2xl shadow-md transition">
+            Periksa Urutan Kegiatan 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: GAME LEBIH LAMA VS SEBENTAR -->
+    <section id="sec-durasi" class="tab-content hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-teal-200 text-center">
+        <span class="bg-teal-100 text-teal-800 font-extrabold px-3 py-1 rounded-xl text-xs">Aktivitas 4</span>
+        <h2 class="text-xl font-black text-slate-800 mt-1">Mana yang Lebih Lama atau Lebih Sebentar? ⏳</h2>
+        <p class="text-slate-500 text-xs sm:text-sm font-bold mt-1">Bandingkan 2 kegiatan harian berikut dan pilih pernyataan yang paling tepat!</p>
+      </div>
+
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-teal-100 shadow-lg space-y-6">
+        <div class="flex items-center justify-around gap-4 text-center">
+          <div class="bg-teal-50 p-4 rounded-3xl border-2 border-teal-200 flex-1">
+            <div class="text-5xl animate-bounce-soft">🧼</div>
+            <div class="font-black text-teal-900 text-sm mt-2">Mencuci Tangan</div>
+          </div>
+          <div class="font-black text-xl text-teal-400">VS</div>
+          <div class="bg-amber-50 p-4 rounded-3xl border-2 border-amber-200 flex-1">
+            <div class="text-5xl animate-bounce-soft">🛌</div>
+            <div class="font-black text-amber-900 text-sm mt-2">Tidur Malam</div>
+          </div>
+        </div>
+
+        <div class="space-y-3 max-w-lg mx-auto">
+          <button onclick="answerDuration(this, true)" class="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-400 font-bold text-slate-700 text-left bg-slate-50 hover:bg-teal-50 text-xs sm:text-sm transition">
+            A. Mencuci tangan <strong>LEBIH SEBENTAR</strong> daripada tidur malam.
+          </button>
+          <button onclick="answerDuration(this, false)" class="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-400 font-bold text-slate-700 text-left bg-slate-50 hover:bg-teal-50 text-xs sm:text-sm transition">
+            B. Mencuci tangan <strong>LEBIH LAMA</strong> daripada tidur malam.
+          </button>
+          <button onclick="answerDuration(this, false)" class="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-400 font-bold text-slate-700 text-left bg-slate-50 hover:bg-teal-50 text-xs sm:text-sm transition">
+            C. Kedua kegiatan membutuhkan waktu yang <strong>SAMA LAMA</strong>.
+          </button>
+        </div>
+
+        <div id="duration-feedback" class="hidden p-4 rounded-2xl text-center font-bold text-xs sm:text-sm animate-pop"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: KUIS FORMATIF 5 SOAL -->
+    <section id="sec-kuis" class="tab-content hidden space-y-6 animate-pop">
+      <!-- PROGRESS & SCORE HEADER -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex justify-between items-center">
+        <span id="quizProgressText" class="bg-amber-100 text-amber-900 font-black px-3.5 py-1.5 rounded-xl text-xs">
+          Soal 1 dari 5
+        </span>
+        <div class="flex items-center gap-1.5 font-black text-amber-600 text-sm">
+          <span>⭐ Skor:</span>
+          <span id="liveScore" class="text-base text-slate-800">0</span>
+        </div>
+      </div>
+
+      <!-- QUESTION CARD -->
+      <div id="quizCard" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-amber-200 space-y-6">
+        <h3 id="questionText" class="text-base sm:text-lg font-black text-slate-800 leading-snug">
+          <!-- Text Soal via JS -->
+        </h3>
+
+        <!-- Clock Visual SVG Container for Quiz -->
+        <div id="quizClockVisual" class="bg-amber-50 border border-amber-200 rounded-3xl p-4 flex flex-col items-center justify-center min-h-[140px]">
+          <!-- SVG Jam Jarum Kuis via JS -->
+        </div>
+
+        <!-- Options Grid -->
+        <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Options via JS -->
+        </div>
+
+        <!-- Discussion Box -->
+        <div id="discussionBox" class="hidden bg-emerald-50 border-2 border-emerald-300 p-4 rounded-2xl text-slate-800 text-xs sm:text-sm font-semibold space-y-1 animate-pop">
+          <div class="flex items-center gap-1.5 font-black text-emerald-800 text-sm">
+            <span>💡 Pembahasan:</span>
+          </div>
+          <p id="discussionText" class="text-slate-700 font-bold leading-relaxed">
+            <!-- Discussion via JS -->
+          </p>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="flex justify-end pt-2">
+          <button id="checkAnswerBtn" onclick="checkQuizAnswer()" disabled class="bg-slate-300 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md transition">
+            Periksa Jawaban
+          </button>
+          <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md transition flex items-center gap-1">
+            <span>Soal Berikutnya</span> ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- QUIZ RESULT BANNER -->
+      <div id="quizResultBanner" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300 max-w-xl mx-auto text-center space-y-6 animate-pop">
+        <div id="resultEmoji" class="text-6xl animate-bounce-soft">🏆</div>
+        <div>
+          <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-slate-800">Luar Biasa!</h2>
+          <p id="resultSubtitle" class="text-xs sm:text-sm font-bold text-slate-500 mt-1">Kamu telah menyelesaikan Kuis Unit 2 Ayo Mengenal Waktu!</p>
+        </div>
+
+        <div class="bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-400 text-white p-6 rounded-3xl shadow-lg border-2 border-white">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-100">Nilai Perolehan Akhir</span>
+          <div class="text-5xl font-black my-1" id="finalScoreDisplay">0</div>
+          <span id="kkmStatusText" class="text-xs font-bold bg-white/30 px-3 py-1 rounded-full inline-block mt-1">
+            Target KKM Minimal: 70
+          </span>
+        </div>
+
+        <div class="flex justify-center gap-3">
+          <button onclick="startQuiz()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-6 py-3 rounded-2xl shadow-md transition">
+            🔄 Ulangi Kuis
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /* ---------------------------------------------------------
+       1. SOUND SYNTHESIZER (WEB AUDIO API - NO MP3 REQUIRED)
+       --------------------------------------------------------- */
+    let soundEnabled = true;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+          osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+          gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(261.63, audioCtx.currentTime); // C4
+          osc.frequency.exponentialRampToValueAtTime(196.00, audioCtx.currentTime + 0.2); // G3
+          gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.08);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.1);
+            g.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.2);
+            o.start(audioCtx.currentTime + i * 0.1);
+            o.stop(audioCtx.currentTime + i * 0.1 + 0.2);
+          });
+        }
+      } catch (e) {
+        console.log("Audio disabled", e);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').innerText = soundEnabled ? '🔊' : '🔇';
+    }
+
+    /* ---------------------------------------------------------
+       2. TAB NAVIGATION SYSTEM
+       --------------------------------------------------------- */
+    function showTab(tabId) {
+      playSound('pop');
+      const tabs = ['lab', 'urutkan', 'durasi', 'kuis'];
+      tabs.forEach(id => {
+        document.getElementById(`sec-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${id}`);
+        btn.className = "tab-btn px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/20 text-slate-700 hover:bg-white/60 transition border-2 border-transparent flex items-center gap-1.5";
+      });
+
+      document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.className = "tab-btn active px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-white text-amber-600 shadow-md transition border-2 border-amber-400 flex items-center gap-1.5";
+
+      if (tabId === 'urutkan') renderSequenceGame();
+      if (tabId === 'kuis') startQuiz();
+    }
+
+    /* ---------------------------------------------------------
+       3. LAB JAM DATA & LOGIC
+       --------------------------------------------------------- */
+    const activities = {
+      1: { icon: '🌙', title: 'Tidur Malam', desc: 'Ayu sedang tidur nyenyak di malam hari.' },
+      5: { icon: '🌅', title: 'Bangun Pagi', desc: 'Pukul 5.00 pagi, Ayu bangun tidur dan bersiap-siap.' },
+      7: { icon: '🏫', title: 'Belajar di Kelas', desc: 'Pukul 7.00 pagi, Ayu belajar Matematika di kelas bersama teman-teman.' },
+      9: { icon: '📚', title: 'Belajar Kelompok', desc: 'Pukul 9.00 pagi, Ayu dan teman-teman membaca buku di perpustakaan.' },
+      12: { icon: '🍲', title: 'Makan Siang', desc: 'Pukul 12.00 siang, Ayu makan siang di kantin sekolah.' },
+      4: { icon: '🚴', title: 'Bermain Sore', desc: 'Pukul 4.00 sore, Ayu bermain di halaman rumah bersama teman.' },
+      8: { icon: '📖', title: 'Belajar & Bersiap Tidur', desc: 'Pukul 8.00 malam, Ayu mengulang pelajaran lalu bersiap tidur.' }
+    };
+
+    function setLabTime(hour) {
+      document.getElementById('hour-slider').value = hour;
+      updateLabClock(hour);
+    }
+
+    function updateLabClock(val) {
+      const hour = parseInt(val);
+      const angle = (hour % 12) * 30; // 360 / 12 = 30 dtk per jam
+      
+      document.getElementById('hour-hand').setAttribute('transform', `rotate(${angle} 100 100)`);
+      
+      const formatted = hour < 10 ? `0${hour}:00` : `${hour}:00`;
+      document.getElementById('digital-clock').innerText = formatted;
+
+      const act = activities[hour] || { icon: '⏰', title: `Pukul ${hour}.00`, desc: 'Waktu menunjukkan jam tepat.' };
+      document.getElementById('activity-icon').innerText = act.icon;
+      document.getElementById('activity-time').innerText = `Pukul ${hour}.00 (${act.title})`;
+      document.getElementById('activity-desc').innerText = act.desc;
+    }
+
+    /* ---------------------------------------------------------
+       4. GAME URUTAN KEGIATAN
+       --------------------------------------------------------- */
+    let sequenceItems = [
+      { id: 1, name: '🌅 Bangun Tidur & Mandi (Pagi Hari - Pukul 5.00)' },
+      { id: 2, name: '🏫 Belajar di Kelas (Pagi Hari - Pukul 7.00)' },
+      { id: 3, name: '🍲 Makan Siang di Kantin (Siang Hari - Pukul 12.00)' },
+      { id: 4, name: '🚴 Bermain di Halaman (Sore Hari - Pukul 4.00)' },
+      { id: 5, name: '🛌 Belajar & Tidur Malam (Malam Hari - Pukul 8.00)' }
+    ];
+
+    let currentSequence = [];
+
+    function renderSequenceGame() {
+      // Acak urutan
+      currentSequence = [...sequenceItems].sort(() => Math.random() - 0.5);
+      document.getElementById('sequence-feedback').classList.add('hidden');
+      renderSequenceList();
+    }
+
+    function renderSequenceList() {
+      const container = document.getElementById('sequence-game');
+      container.innerHTML = '';
+
+      currentSequence.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = "p-4 rounded-2xl border-2 border-purple-200 bg-purple-50/50 flex items-center justify-between transition";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-purple-200 text-purple-900 font-black flex items-center justify-center text-xs">
+              ${index + 1}
+            </span>
+            <div>
+              <h4 class="text-xs sm:text-sm font-black text-slate-800">${item.name}</h4>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="moveSeqItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-2 rounded-xl bg-white border border-slate-300 text-slate-700 disabled:opacity-30 hover:bg-purple-100 font-black">
+              ⬆️
+            </button>
+            <button onclick="moveSeqItem(${index}, 1)" ${index === currentSequence.length - 1 ? 'disabled' : ''} class="p-2 rounded-xl bg-white border border-slate-300 text-slate-700 disabled:opacity-30 hover:bg-purple-100 font-black">
+              ⬇️
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function moveSeqItem(index, direction) {
+      playSound('pop');
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= currentSequence.length) return;
+
+      const temp = currentSequence[index];
+      currentSequence[index] = currentSequence[targetIndex];
+      currentSequence[targetIndex] = temp;
+
+      document.getElementById('sequence-feedback').classList.add('hidden');
+      renderSequenceList();
+    }
+
+    function checkSequence() {
+      let isCorrect = true;
+      for (let i = 0; i < currentSequence.length; i++) {
+        if (currentSequence[i].id !== i + 1) {
+          isCorrect = false;
+          break;
+        }
+      }
+
+      const fb = document.getElementById('sequence-feedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        playSound('win');
+        fb.className = "p-4 rounded-2xl text-center font-black text-xs sm:text-sm bg-emerald-100 text-emerald-950 border-2 border-emerald-400 animate-pop";
+        fb.innerText = "🎉 Hore! Urutan kegiatan Ayu dari Pagi hingga Malam Hari sudah BENAR sekali!";
+        if (window.confetti) window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+      } else {
+        playSound('wrong');
+        fb.className = "p-4 rounded-2xl text-center font-black text-xs sm:text-sm bg-rose-100 text-rose-950 border-2 border-rose-300 animate-shake";
+        fb.innerText = "❌ Urutan kegiatan belum tepat! Ingat: Bangun Pagi ➡️ Belajar Sekolah ➡️ Makan Siang ➡️ Bermain Sore ➡️ Tidur Malam.";
+      }
+    }
+
+    /* ---------------------------------------------------------
+       5. GAME DURASI WAKTU
+       --------------------------------------------------------- */
+    function answerDuration(btn, isCorrect) {
+      const fb = document.getElementById('duration-feedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        playSound('correct');
+        fb.className = "p-4 rounded-2xl text-center font-black text-xs sm:text-sm bg-emerald-100 text-emerald-950 border-2 border-emerald-400 animate-pop";
+        fb.innerText = "🎉 Benar! Mencuci tangan cepat selesai (lebih sebentar), sedangkan tidur malam butuh waktu berjam-jam (lebih lama).";
+      } else {
+        playSound('wrong');
+        fb.className = "p-4 rounded-2xl text-center font-black text-xs sm:text-sm bg-rose-100 text-rose-950 border-2 border-rose-300 animate-shake";
+        fb.innerText = "❌ Kurang tepat! Coba ingat kembali: kegiatan yang cepat selesai adalah LEBIH SEBENTAR.";
+      }
+    }
+
+    /* ---------------------------------------------------------
+       6. KUIS FORMATIF 5 SOAL UNIT 2
+       --------------------------------------------------------- */
+    const quizQuestionsUnit2 = [
+      {
+        id: 1,
+        question: "Jarum panjang menunjuk angka 12 dan jarum pendek menunjuk angka 9. Jam menunjukkan pukul ....",
+        options: [
+          { id: 'A', text: "12.00" },
+          { id: 'B', text: "9.00" },
+          { id: 'C', text: "3.00" },
+          { id: 'D', text: "6.00" }
+        ],
+        correct: 'B',
+        explanation: "Jarum pendek menunjukkan jam. Karena jarum pendek di angka 9 dan jarum panjang di angka 12, maka jam menunjukkan pukul 9.00.",
+        hourVal: 9
+      },
+      {
+        id: 2,
+        question: "Pada jam tepat, jarum panjang selalu menunjuk angka ....",
+        options: [
+          { id: 'A', text: "3" },
+          { id: 'B', text: "6" },
+          { id: 'C', text: "9" },
+          { id: 'D', text: "12" }
+        ],
+        correct: 'D',
+        explanation: "Jam tepat selalu ditandai dengan jarum panjang (menit) yang menunjuk tepat pada angka 12.",
+        hourVal: 12
+      },
+      {
+        id: 3,
+        question: "Ayu tidur malam pada ....",
+        options: [
+          { id: 'A', text: "pukul 7 pagi" },
+          { id: 'B', text: "pukul 12 siang" },
+          { id: 'C', text: "pukul 4 sore" },
+          { id: 'D', text: "pukul 8 malam" }
+        ],
+        correct: 'D',
+        explanation: "Tidur malam dilakukan pada malam hari (sekitar pukul 8.00 malam / 20.00).",
+        hourVal: 8
+      },
+      {
+        id: 4,
+        question: "Kegiatan yang tepat dilakukan pada sore hari adalah ....",
+        options: [
+          { id: 'A', text: "bangun tidur" },
+          { id: 'B', text: "sarapan" },
+          { id: 'C', text: "bermain di halaman" },
+          { id: 'D', text: "tidur nyenyak" }
+        ],
+        correct: 'C',
+        explanation: "Bermain di halaman rumah biasa dilakukan pada sore hari (sekitar pukul 4.00 sore).",
+        hourVal: 4
+      },
+      {
+        id: 5,
+        question: "Kegiatan yang paling sebentar selesai adalah ....",
+        options: [
+          { id: 'A', text: "tidur malam" },
+          { id: 'B', text: "belajar di sekolah" },
+          { id: 'C', text: "bermain di halaman" },
+          { id: 'D', text: "mencuci tangan" }
+        ],
+        correct: 'D',
+        explanation: "Mencuci tangan hanya perlu waktu beberapa detik (paling sebentar), sedangkan kegiatan lain butuh waktu jauh lebih lama.",
+        hourVal: null
+      }
+    ];
+
+    let currentQIndex = 0;
+    let selectedOptionId = null;
+    let quizScore = 0;
+    let isQuestionAnswered = false;
+
+    function startQuiz() {
+      currentQIndex = 0;
+      quizScore = 0;
+      selectedOptionId = null;
+      isQuestionAnswered = false;
+
+      document.getElementById('quizCard').classList.remove('hidden');
+      document.getElementById('quizResultBanner').classList.add('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizQuestionsUnit2[currentQIndex];
+      selectedOptionId = null;
+      isQuestionAnswered = false;
+
+      document.getElementById('quizProgressText').innerText = `Soal ${currentQIndex + 1} dari ${quizQuestionsUnit2.length}`;
+      document.getElementById('liveScore').innerText = quizScore;
+      document.getElementById('questionText').innerText = q.question;
+
+      // Render Clock SVG Visual jika ada hourVal
+      const visualContainer = document.getElementById('quizClockVisual');
+      if (q.hourVal !== null) {
+        visualContainer.classList.remove('hidden');
+        const angle = (q.hourVal % 12) * 30;
+        visualContainer.innerHTML = `
+          <span class="text-[10px] font-black uppercase text-amber-800/60 mb-1">Visual Jam:</span>
+          <div class="w-32 h-32 bg-white rounded-full border-4 border-amber-400 relative flex items-center justify-center shadow-md">
+            <svg viewBox="0 0 200 200" class="w-full h-full p-1">
+              <circle cx="100" cy="100" r="5" fill="#78350f"/>
+              <line x1="100" y1="100" x2="100" y2="35" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+              <line x1="100" y1="100" x2="100" y2="55" stroke="#1e3a8a" stroke-width="8" stroke-linecap="round" transform="rotate(${angle} 100 100)"/>
+            </svg>
+          </div>
+        `;
+      } else {
+        visualContainer.classList.add('hidden');
+      }
+
+      // Hide Discussion & Reset Buttons
+      document.getElementById('discussionBox').classList.add('hidden');
+      const checkBtn = document.getElementById('checkAnswerBtn');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      checkBtn.classList.remove('hidden');
+      checkBtn.disabled = true;
+      checkBtn.className = "bg-slate-300 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md transition";
+      nextBtn.classList.add('hidden');
+
+      // Options
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.id = `opt-btn-${opt.id}`;
+        btn.onclick = () => selectQuizOption(opt.id);
+        btn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-amber-50 text-left text-xs sm:text-sm font-bold transition flex items-center justify-between";
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-xl bg-white border border-slate-300 flex items-center justify-center font-black text-xs text-slate-700">
+              ${opt.id}
+            </span>
+            <span>${opt.text}</span>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(optId) {
+      if (isQuestionAnswered) return;
+      playSound('pop');
+      selectedOptionId = optId;
+
+      const q = quizQuestionsUnit2[currentQIndex];
+      q.options.forEach(opt => {
+        const btn = document.getElementById(`opt-btn-${opt.id}`);
+        if (opt.id === optId) {
+          btn.className = "p-4 rounded-2xl border-2 border-amber-500 bg-amber-100 text-amber-950 font-black text-left text-xs sm:text-sm transition flex items-center justify-between shadow-inner";
+        } else {
+          btn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-amber-50 text-left text-xs sm:text-sm font-bold transition flex items-center justify-between";
+        }
+      });
+
+      const checkBtn = document.getElementById('checkAnswerBtn');
+      checkBtn.disabled = false;
+      checkBtn.className = "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md transition cursor-pointer";
+    }
+
+    function checkQuizAnswer() {
+      if (!selectedOptionId || isQuestionAnswered) return;
+      isQuestionAnswered = true;
+
+      const q = quizQuestionsUnit2[currentQIndex];
+      const isCorrect = selectedOptionId === q.correct;
+
+      if (isCorrect) {
+        playSound('correct');
+        quizScore += 20; // 5 soal x 20 = 100
+        document.getElementById('liveScore').innerText = quizScore;
+      } else {
+        playSound('wrong');
+      }
+
+      q.options.forEach(opt => {
+        const btn = document.getElementById(`opt-btn-${opt.id}`);
+        btn.disabled = true;
+        if (opt.id === q.correct) {
+          btn.className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-black text-left text-xs sm:text-sm transition flex items-center justify-between";
+          btn.innerHTML += `<span class="text-emerald-600 text-base">✅</span>`;
+        } else if (opt.id === selectedOptionId && !isCorrect) {
+          btn.className = "p-4 rounded-2xl border-2 border-rose-400 bg-rose-100 text-rose-950 font-bold text-left text-xs sm:text-sm transition flex items-center justify-between animate-shake";
+          btn.innerHTML += `<span class="text-rose-600 text-base">❌</span>`;
+        }
+      });
+
+      document.getElementById('discussionText').innerText = q.explanation;
+      document.getElementById('discussionBox').classList.remove('hidden');
+
+      document.getElementById('checkAnswerBtn').classList.add('hidden');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.classList.remove('hidden');
+      if (currentQIndex === quizQuestionsUnit2.length - 1) {
+        nextBtn.innerHTML = `<span>Lihat Hasil Akhir</span> 🏆`;
+      }
+    }
+
+    function nextQuestion() {
+      playSound('pop');
+      if (currentQIndex < quizQuestionsUnit2.length - 1) {
+        currentQIndex++;
+        renderQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quizCard').classList.add('hidden');
+      document.getElementById('quizResultBanner').classList.remove('hidden');
+      document.getElementById('finalScoreDisplay').innerText = quizScore;
+
+      const isPassed = quizScore >= 70;
+      const emoji = document.getElementById('resultEmoji');
+      const title = document.getElementById('resultTitle');
+      const subtitle = document.getElementById('resultSubtitle');
+      const kkm = document.getElementById('kkmStatusText');
+
+      if (isPassed) {
+        playSound('win');
+        if (window.confetti) window.confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        emoji.innerText = "🏆🌟";
+        title.innerText = "Selamat! Kamu Lulus Kuis Unit 2!";
+        subtitle.innerText = "Kamu sudah sangat mahir membaca jam dan membandingkan waktu!";
+        kkm.className = "text-xs font-bold bg-emerald-500/80 text-white px-3 py-1 rounded-full inline-block mt-1";
+        kkm.innerText = "TUNTAS (Nilai ≥ 70)";
+      } else {
+        playSound('wrong');
+        emoji.innerText = "💪📚";
+        title.innerText = "Yuk, Belajar Lagi!";
+        subtitle.innerText = "Jangan berkecil hati, ulangi simulasi di Lab Jam dan coba lagi!";
+        kkm.className = "text-xs font-bold bg-rose-500/80 text-white px-3 py-1 rounded-full inline-block mt-1";
+        kkm.innerText = "BELUM TUNTAS (Nilai < 70)";
+      }
+    }
+
+    // Inisialisasi awal saat halaman dibuka
+    window.onload = () => {
+      updateLabClock(7);
+    };
+  </script>
+</body>
+</html>
